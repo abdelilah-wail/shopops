@@ -82,7 +82,7 @@ variable "node_max_size" {
 }
 
 variable "api_public_access_cidrs" {
-  description = "CIDR blocks allowed to reach the public EKS API endpoint. Override via gitignored terraform.tfvars or -var with your current public IP (/32) and Jenkins IP (/32) when applying."
+  description = "CIDR blocks allowed to reach the public EKS API endpoint. Kept at 0.0.0.0/0 for now because Learner Lab / student IPs rotate across sessions; override via gitignored terraform.tfvars or -var when locking down."
   type        = list(string)
   default     = ["0.0.0.0/0"]
 

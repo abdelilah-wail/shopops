@@ -83,6 +83,8 @@ resource "aws_eks_cluster" "main" {
     bootstrap_cluster_creator_admin_permissions = false
   }
 
+  # Keep public endpoint open (0.0.0.0/0) for now via var.api_public_access_cidrs because
+  # Learner Lab sessions and student ISP IPs rotate across sessions; lock down later if needed.
   vpc_config {
     subnet_ids              = aws_subnet.public[*].id
     endpoint_private_access = true
@@ -113,21 +115,10 @@ resource "aws_eks_access_policy_association" "voclabs_admin" {
   }
 }
 
-resource "aws_eks_access_entry" "lab_role_admin" {
-  cluster_name  = aws_eks_cluster.main.name
-  principal_arn = data.aws_iam_role.lab_role.arn
-  type          = "STANDARD"
-}
-
-resource "aws_eks_access_policy_association" "lab_role_admin" {
-  cluster_name  = aws_eks_cluster.main.name
-  principal_arn = aws_eks_access_entry.lab_role_admin.principal_arn
-  policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
-
-  access_scope {
-    type = "cluster"
-  }
-}
+# Note: Do NOT add a STANDARD access entry for LabRole here. EKS automatically creates
+# an EC2_LINUX access entry for LabRole when the managed node group attaches node_role_arn = LabRole,
+# and AWS allows only one access entry per principal ARN per cluster. Jenkins deploy rights
+# will be granted via Kubernetes RBAC (ServiceAccount) in Step 4 instead.
 
 # ------------------------------------------------------------------------------
 # Managed Node Group (reuses LabRole; IMDSv2 hop limit = 2 for pod fallback)
@@ -199,7 +190,6 @@ resource "aws_eks_node_group" "main" {
 
   depends_on = [
     aws_eks_access_policy_association.voclabs_admin,
-    aws_eks_access_policy_association.lab_role_admin,
   ]
 
   tags = {
