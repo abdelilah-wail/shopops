@@ -3,7 +3,7 @@ terraform {
 
   backend "s3" {
     bucket         = "shopops-tfstate-737305983202-us-east-1"
-    key            = "shopops/terraform.tfstate"
+    key            = "shopops/cluster/terraform.tfstate"
     region         = "us-east-1"
     dynamodb_table = "shopops-tfstate-lock"
     encrypt        = true

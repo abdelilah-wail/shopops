@@ -183,11 +183,20 @@ ddb_count="$(echo "${ddb_json}" | jq '.TableNames | length')"
 echo "DynamoDB Tables (${ddb_count}):"
 if [[ "${ddb_count}" -gt 0 ]]; then
   echo "${ddb_json}" | jq -r '.TableNames[]' | while IFS= read -r t; do
-    if [[ "${t}" == "shopops-tfstate-lock" ]]; then
-      echo "  - ${t} (Terraform state lock table)"
-    else
-      echo "  - ${t}"
-    fi
+    case "${t}" in
+      shopops-tfstate-lock)
+        echo "  - ${t} (Terraform state lock table)"
+        ;;
+      shopops-carts)
+        echo "  - ${t} (ShopOps cart persistence)"
+        ;;
+      shopops-incidents)
+        echo "  - ${t} (ShopOps incident tracking)"
+        ;;
+      *)
+        echo "  - ${t}"
+        ;;
+    esac
   done
 else
   echo "  (none)"
