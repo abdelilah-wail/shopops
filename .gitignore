@@ -40,3 +40,45 @@ screenshots
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# ShopOps security, Terraform, and AWS protections
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfvars
+*.tfvars.json
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Credentials, keys, and local secrets (credentials live only in ~/.aws/credentials)
+.aws/
+credentials
+credentials.*
+*aws-credentials*
+*credentials*.json
+*credentials*.csv
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.*
+*.secret
+.secrets/
+kubeconfig
+kubeconfig*
+*.kubeconfig
+
+# Environment files
+.env
+.env.*
+*.env
+!.env.example
+!.env.template
