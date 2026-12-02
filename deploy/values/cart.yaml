@@ -1,0 +1,43 @@
+# ShopOps Helm values for cart (namespace: retail)
+# Note: The upstream cart chart only defines a readinessProbe (/actuator/health/readiness:8080);
+# livenessProbe is not templated in src/cart/chart/templates/deployment.yaml.
+
+# Chart _helpers.tpl defaults name to "carts"; override so release "cart" creates Service "carts"
+# matching ui.yaml's endpoint http://carts.retail.svc:80.
+fullnameOverride: "carts"
+
+replicaCount: 1
+
+image:
+  # First test uses upstream public image; for Step 4 ECR switch replace with:
+  # repository: 737305983202.dkr.ecr.us-east-1.amazonaws.com/retail-cart
+  # tag: "latest"
+  repository: public.ecr.aws/aws-containers/retail-store-sample-cart
+  pullPolicy: IfNotPresent
+  tag: "" # Defaults to Chart.Version (1.6.3)
+
+# Spring Boot + AWS SDK v2 DynamoDB client needs 256Mi requested / 512Mi limit to avoid JVM OOMKills.
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+service:
+  type: ClusterIP
+  port: 80
+
+# Uses existing AWS DynamoDB table shopops-carts in us-east-1 (no in-cluster dynamodb-local, no keys).
+# Region (us-east-1) and credentials (LabRole) are resolved automatically via EC2 IMDSv2 (hop limit = 2);
+# src/cart/chart/templates/configmap.yaml has no region key.
+app:
+  persistence:
+    provider: dynamodb
+    dynamodb:
+      tableName: shopops-carts
+      createTable: false
+
+dynamodb:
+  create: false

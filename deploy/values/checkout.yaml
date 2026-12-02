@@ -1,0 +1,36 @@
+# ShopOps Helm values for checkout (namespace: retail)
+# Note: The upstream checkout chart only defines a readinessProbe (/health:8080);
+# livenessProbe is not templated in src/checkout/chart/templates/deployment.yaml.
+
+replicaCount: 1
+
+image:
+  # First test uses upstream public image; for Step 4 ECR switch replace with:
+  # repository: 737305983202.dkr.ecr.us-east-1.amazonaws.com/retail-checkout
+  # tag: "latest"
+  repository: public.ecr.aws/aws-containers/retail-store-sample-checkout
+  pullPolicy: IfNotPresent
+  tag: "" # Defaults to Chart.Version (1.6.3)
+
+# Node.js service needs 75m CPU / 192Mi RAM requested (256Mi limit) for comfortable V8 headroom.
+resources:
+  requests:
+    cpu: 75m
+    memory: 192Mi
+  limits:
+    cpu: 300m
+    memory: 256Mi
+
+service:
+  type: ClusterIP
+  port: 80
+
+# In-cluster Redis (Deployment + ClusterIP Service, emptyDir by default; no PVC) and orders endpoint.
+app:
+  persistence:
+    provider: redis
+  endpoints:
+    orders: "http://orders.retail.svc:80"
+
+redis:
+  create: true

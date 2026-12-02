@@ -1,0 +1,39 @@
+# ShopOps Helm values for ui (namespace: retail)
+# Note: The upstream ui chart only defines a readinessProbe (/actuator/health/readiness:8080);
+# livenessProbe is not templated in src/ui/chart/templates/deployment.yaml.
+
+replicaCount: 2
+
+image:
+  # First test uses upstream public image; for Step 4 ECR switch replace with:
+  # repository: 737305983202.dkr.ecr.us-east-1.amazonaws.com/retail-ui
+  # tag: "latest"
+  repository: public.ecr.aws/aws-containers/retail-store-sample-ui
+  pullPolicy: IfNotPresent
+  tag: "" # Defaults to Chart.Version (1.6.3)
+
+# 2 replicas x 100m/256Mi fits comfortably on 2 x t3.medium while giving Spring Boot JVM headroom (512Mi limit).
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+# Creates an AWS Classic Load Balancer (~$0.0225/hr + data) since no AWS Load Balancer Controller is installed.
+service:
+  type: LoadBalancer
+  port: 80
+
+app:
+  theme: default
+  endpoints:
+    catalog: "http://catalog.retail.svc:80"
+    carts: "http://carts.retail.svc:80"
+    orders: "http://orders.retail.svc:80"
+    checkout: "http://checkout.retail.svc:80"
+  search:
+    enabled: false
+  chat:
+    enabled: false

@@ -1,0 +1,44 @@
+# ShopOps Helm values for orders (namespace: retail)
+# Note: The upstream orders chart only defines a readinessProbe (/actuator/health/readiness:8080);
+# livenessProbe is not templated in src/orders/chart/templates/deployment.yaml.
+
+replicaCount: 1
+
+image:
+  # First test uses upstream public image; for Step 4 ECR switch replace with:
+  # repository: 737305983202.dkr.ecr.us-east-1.amazonaws.com/retail-orders
+  # tag: "latest"
+  repository: public.ecr.aws/aws-containers/retail-store-sample-orders
+  pullPolicy: IfNotPresent
+  tag: "" # Defaults to Chart.Version (1.6.3)
+
+# Spring Boot service talking to PostgreSQL and RabbitMQ needs 256Mi requested / 512Mi limit for JVM stability.
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+service:
+  type: ClusterIP
+  port: 80
+
+app:
+  persistence:
+    provider: postgres
+    database: orders
+  messaging:
+    provider: rabbitmq
+
+# In-cluster PostgreSQL and RabbitMQ with ephemeral emptyDir storage (no EBS PersistentVolumeClaims).
+postgresql:
+  create: true
+  persistentVolume:
+    enabled: false
+
+rabbitmq:
+  create: true
+  persistentVolume:
+    enabled: false

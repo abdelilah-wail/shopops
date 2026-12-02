@@ -1,0 +1,39 @@
+# ShopOps Helm values for catalog (namespace: retail)
+# Note: The upstream catalog chart only defines a readinessProbe (/health:8080);
+# livenessProbe is not templated in src/catalog/chart/templates/deployment.yaml.
+
+replicaCount: 1
+
+image:
+  # First test uses upstream public image; for Step 4 ECR switch replace with:
+  # repository: 737305983202.dkr.ecr.us-east-1.amazonaws.com/retail-catalog
+  # tag: "latest"
+  repository: public.ecr.aws/aws-containers/retail-store-sample-catalog
+  pullPolicy: IfNotPresent
+  tag: "" # Defaults to Chart.Version (1.6.3)
+
+# Go microservice is lightweight; 50m CPU / 128Mi memory request is ample on 2 x t3.medium.
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 250m
+    memory: 256Mi
+
+service:
+  type: ClusterIP
+  port: 80
+
+app:
+  persistence:
+    provider: mysql
+    database: catalog
+  search:
+    enabled: false
+
+# In-cluster MySQL with ephemeral emptyDir storage (no EBS PersistentVolumeClaim).
+mysql:
+  create: true
+  persistentVolume:
+    enabled: false
