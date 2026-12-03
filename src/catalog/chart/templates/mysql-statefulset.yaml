@@ -50,6 +50,10 @@ spec:
             - name: mysql
               containerPort: 3306
               protocol: TCP
+          {{- with .Values.mysql.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
       {{- with .Values.mysql.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

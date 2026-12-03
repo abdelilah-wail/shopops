@@ -33,3 +33,8 @@ Summary of AWS Academy Learner Lab constraints encountered and how ShopOps handl
 ## 7. Session Lifecycle & State Persistence
 - **Constraint:** Only EC2 instances stop at session end; EKS control planes, Load Balancers, and EBS volumes keep billing.
 - **Workaround:** Remote state lives outside Terraform in `shopops-tfstate-737305983202-us-east-1` + `shopops-tfstate-lock` (via `scripts/bootstrap-state.sh`). Persistent resources (`terraform/shopops/persistent`: ECR + DynamoDB) stay alive (`$0/hr` idle), while `terraform/shopops/cluster` is created per session and destroyed cleanly via `scripts/teardown.sh` + `scripts/session-end.sh`.
+
+## 8. Upstream Helm Chart Opt-in Probes & DB Resources
+- **Constraint:** The upstream `src/{ui,catalog,cart,orders,checkout}/chart/` templates hardcode only `readinessProbe` (no `livenessProbe` or `startupProbe` values), and the in-cluster DB templates (`mysql`, `postgresql`, `rabbitmq`, `redis`) omit container `resources:` blocks, which risks unbounded memory use on `2 x t3.medium` nodes.
+- **Workaround:** Added opt-in `livenessProbe`, `startupProbe`, and DB `resources` blocks to the chart templates with empty `{}` defaults in each `values.yaml` (preserving upstream defaults) and configured safe probe timings + bounded DB resources in `deploy/values/*.yaml`.
+

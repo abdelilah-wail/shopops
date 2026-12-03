@@ -46,6 +46,9 @@ resources:
     cpu: 256m
     memory: 512Mi
 
+livenessProbe: {}
+startupProbe: {}
+
 autoscaling:
   enabled: false
   minReplicas: 1
@@ -108,6 +111,8 @@ postgresql:
     type: ClusterIP
     port: 5432
 
+  resources: {}
+
   podAnnotations: {}
 
   nodeSelector: {}
@@ -139,6 +144,8 @@ rabbitmq:
       port: 5672
     http:
       port: 15672
+
+  resources: {}
 
   podAnnotations: {}
 

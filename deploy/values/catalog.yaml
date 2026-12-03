@@ -1,6 +1,4 @@
 # ShopOps Helm values for catalog (namespace: retail)
-# Note: The upstream catalog chart only defines a readinessProbe (/health:8080);
-# livenessProbe is not templated in src/catalog/chart/templates/deployment.yaml.
 
 replicaCount: 1
 
@@ -21,6 +19,15 @@ resources:
     cpu: 250m
     memory: 256Mi
 
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 20
+  periodSeconds: 15
+  timeoutSeconds: 3
+  failureThreshold: 3
+
 service:
   type: ClusterIP
   port: 80
@@ -37,3 +44,10 @@ mysql:
   create: true
   persistentVolume:
     enabled: false
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 400m
+      memory: 512Mi

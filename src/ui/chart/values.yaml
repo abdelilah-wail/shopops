@@ -51,6 +51,9 @@ resources:
     cpu: 128m
     memory: 512Mi
 
+livenessProbe: {}
+startupProbe: {}
+
 autoscaling:
   enabled: false
   minReplicas: 1

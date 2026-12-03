@@ -1,6 +1,4 @@
 # ShopOps Helm values for checkout (namespace: retail)
-# Note: The upstream checkout chart only defines a readinessProbe (/health:8080);
-# livenessProbe is not templated in src/checkout/chart/templates/deployment.yaml.
 
 replicaCount: 1
 
@@ -21,6 +19,15 @@ resources:
     cpu: 300m
     memory: 256Mi
 
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 25
+  periodSeconds: 15
+  timeoutSeconds: 3
+  failureThreshold: 3
+
 service:
   type: ClusterIP
   port: 80
@@ -34,3 +41,10 @@ app:
 
 redis:
   create: true
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
