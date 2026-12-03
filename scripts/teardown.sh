@@ -14,6 +14,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+JENKINS_TF_DIR="${PROJECT_ROOT}/terraform/shopops/jenkins"
 CLUSTER_TF_DIR="${PROJECT_ROOT}/terraform/shopops/cluster"
 
 AWS_REGION="${AWS_REGION:-us-east-1}"
@@ -148,7 +149,16 @@ else
   exit 1
 fi
 
-echo "[5/6] Destroying cluster Terraform module ONLY (never persistent): ${CLUSTER_TF_DIR}"
+echo "[5/6] Destroying Jenkins module first (if state exists), then cluster module (never persistent)..."
+if [[ -d "${JENKINS_TF_DIR}" ]]; then
+  terraform -chdir="${JENKINS_TF_DIR}" init -input=false
+  if [[ -n "$(terraform -chdir="${JENKINS_TF_DIR}" state list 2>/dev/null || true)" ]]; then
+    terraform -chdir="${JENKINS_TF_DIR}" destroy -auto-approve -input=false
+  else
+    echo "  No resources in Jenkins state; skipping Jenkins destroy."
+  fi
+fi
+
 if [[ -d "${CLUSTER_TF_DIR}" ]]; then
   terraform -chdir="${CLUSTER_TF_DIR}" init -input=false
   terraform -chdir="${CLUSTER_TF_DIR}" destroy -auto-approve -input=false
