@@ -53,10 +53,19 @@ pipeline {
         }
 
         stage('Trivy Scan') {
+            environment {
+                TMPDIR          = '/var/lib/jenkins/tmp'
+                TRIVY_CACHE_DIR = '/var/lib/jenkins/trivy-cache'
+            }
             steps {
+                // Keep Trivy temp files and DB cache on the 30 GiB root disk (not 950 MiB /tmp tmpfs)
+                sh """
+                    mkdir -p "${env.TMPDIR}" "${env.TRIVY_CACHE_DIR}"
+                """
                 // Report HIGH findings without failing the build
                 sh """
                     trivy image \
+                        --cache-dir "${env.TRIVY_CACHE_DIR}" \
                         --severity HIGH \
                         --no-progress \
                         --exit-code 0 \
@@ -65,6 +74,7 @@ pipeline {
                 // Fail build on fixable CRITICAL findings (--ignore-unfixed avoids blocking on upstream OS/base CVEs without vendor patches)
                 sh """
                     trivy image \
+                        --cache-dir "${env.TRIVY_CACHE_DIR}" \
                         --severity CRITICAL \
                         --ignore-unfixed \
                         --no-progress \
@@ -118,6 +128,7 @@ pipeline {
                     docker rmi -f "\${ECR_REPO}:\${IMAGE_TAG}" || true
                 fi
                 docker image prune -f || true
+                rm -rf /var/lib/jenkins/tmp/* || true
             """
         }
     }
