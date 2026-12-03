@@ -12,6 +12,10 @@ data "aws_ssm_parameter" "al2023_ami" {
   name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
 }
 
+data "aws_eks_cluster" "main" {
+  name = data.terraform_remote_state.cluster.outputs.cluster_name
+}
+
 locals {
   vpc_id           = data.terraform_remote_state.cluster.outputs.vpc_id
   public_subnet_id = data.terraform_remote_state.cluster.outputs.public_subnet_ids[0]
@@ -55,6 +59,20 @@ resource "aws_vpc_security_group_ingress_rule" "jenkins_github_8080" {
   from_port         = 8080
   to_port           = 8080
   cidr_ipv4         = each.value
+}
+
+resource "aws_vpc_security_group_ingress_rule" "eks_from_jenkins_443" {
+  security_group_id            = data.aws_eks_cluster.main.vpc_config[0].cluster_security_group_id
+  referenced_security_group_id = aws_security_group.jenkins.id
+  description                  = "Allow Jenkins EC2 to reach EKS private API endpoint on 443"
+  ip_protocol                  = "tcp"
+  from_port                    = 443
+  to_port                      = 443
+
+  tags = {
+    Name    = "shopops-eks-from-jenkins-443"
+    Project = var.project_name
+  }
 }
 
 resource "aws_instance" "jenkins" {
