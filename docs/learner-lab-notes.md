@@ -38,3 +38,10 @@ Summary of AWS Academy Learner Lab constraints encountered and how ShopOps handl
 - **Constraint:** The upstream `src/{ui,catalog,cart,orders,checkout}/chart/` templates hardcode only `readinessProbe` (no `livenessProbe` or `startupProbe` values), and the in-cluster DB templates (`mysql`, `postgresql`, `rabbitmq`, `redis`) omit container `resources:` blocks, which risks unbounded memory use on `2 x t3.medium` nodes.
 - **Workaround:** Added opt-in `livenessProbe`, `startupProbe`, and DB `resources` blocks to the chart templates with empty `{}` defaults in each `values.yaml` (preserving upstream defaults) and configured safe probe timings + bounded DB resources in `deploy/values/*.yaml`.
 
+## 9. Accepted Risks (Trivy `.trivyignore`)
+- **CVEs & Library:** `CVE-2026-47890` and `CVE-2026-47892` in `org.springframework:spring-webflux` `6.2.19` (transitive via `spring-boot-starter-webflux` and `spring-cloud-gateway-webflux` `4.2.1` in `src/ui/pom.xml`).
+- **Why Accepted:** Fix requires upgrading to Spring Framework `7.0.9` (major Spring 7 / Spring Boot 4 upgrade), which is not applied to avoid breaking the application. Accepted on `3 Dec 2026` via `.trivyignore` (`--ignorefile .trivyignore` on the CRITICAL gate only).
+- **Runtime Context & Caveat:** In `src/ui`, no `RouterFunction` functional endpoints exist, and the `/chat` SSE endpoint (`ChatController`) is disabled at runtime by `app.chat.enabled: false` in `deploy/values/ui.yaml`. Caveat: `spring-cloud-gateway-webflux` internals were not audited.
+- **Review-by:** Next Spring Boot / Spring Framework minor or major upgrade.
+
+
