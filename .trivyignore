@@ -1,0 +1,4 @@
+# org.springframework:spring-webflux 6.2.19 (transitive via spring-boot-starter-webflux / spring-cloud-gateway-webflux); fix requires major Spring Framework 7.0.9 upgrade, not applied to avoid breaking the app; accepted 3 Dec 2026; review-by: next Spring Boot / Spring Framework minor/major upgrade.
+CVE-2026-47890
+# org.springframework:spring-webflux 6.2.19 (transitive via spring-boot-starter-webflux / spring-cloud-gateway-webflux); fix requires major Spring Framework 7.0.9 upgrade, not applied to avoid breaking the app; accepted 3 Dec 2026; review-by: next Spring Boot / Spring Framework minor/major upgrade.
+CVE-2026-47892

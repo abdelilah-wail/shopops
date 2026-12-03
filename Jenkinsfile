@@ -75,6 +75,7 @@ pipeline {
                 sh """
                     trivy image \
                         --cache-dir "${env.TRIVY_CACHE_DIR}" \
+                        --ignorefile .trivyignore \
                         --severity CRITICAL \
                         --ignore-unfixed \
                         --no-progress \
