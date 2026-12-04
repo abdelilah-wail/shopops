@@ -1,0 +1,78 @@
+# ShopOps kube-prometheus-stack values (pinned chart version: 94.5.0)
+# Sized to run alongside namespace 'retail' (875m CPU / 2176Mi RAM) on 2 x t3.medium nodes.
+
+alertmanager:
+  # Disabled to save 1 pod slot, ~100m CPU / 128Mi RAM, and extra PVC overhead.
+  # Alerts still evaluate in Prometheus and are visible in Prometheus UI (/alerts) and Grafana.
+  enabled: false
+
+prometheusOperator:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 150m
+      memory: 192Mi
+
+prometheus:
+  prometheusSpec:
+    retention: 2d
+    ruleSelectorNilUsesHelmValues: false
+    ruleNamespaceSelector: {}
+    resources:
+      requests:
+        cpu: 150m
+        memory: 512Mi
+      limits:
+        cpu: 400m
+        memory: 1024Mi
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp3
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 5Gi
+
+grafana:
+  # Admin password is NOT stored in git: omitted adminPassword lets the chart
+  # auto-generate a random password in Secret 'monitoring-grafana' (key: admin-password).
+  service:
+    type: ClusterIP
+  persistence:
+    enabled: true
+    storageClassName: gp3
+    size: 2Gi
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+kubeStateMetrics:
+  enabled: true
+
+kube-state-metrics:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+
+nodeExporter:
+  enabled: true
+
+prometheus-node-exporter:
+  resources:
+    requests:
+      cpu: 20m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi

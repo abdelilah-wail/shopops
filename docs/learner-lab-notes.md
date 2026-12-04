@@ -44,4 +44,17 @@ Summary of AWS Academy Learner Lab constraints encountered and how ShopOps handl
 - **Runtime Context & Caveat:** In `src/ui`, no `RouterFunction` functional endpoints exist, and the `/chat` SSE endpoint (`ChatController`) is disabled at runtime by `app.chat.enabled: false` in `deploy/values/ui.yaml`. Caveat: `spring-cloud-gateway-webflux` internals were not audited.
 - **Review-by:** Next Spring Boot / Spring Framework minor or major upgrade.
 
+## 10. Step 4 Jenkins CI/CD Fixes on `t3.small` & Private EKS
+- **`/tmp` `tmpfs` (~950 MiB) Exhaustion:** Amazon Linux 2023 on a `t3.small` (2 GiB RAM) mounts `/tmp` as a ~950 MiB `tmpfs`. This triggered both (a) Jenkins marking the Built-In Node offline under the default `Free Temp Space` monitor (fixed in Jenkins UI by lowering the threshold to `100MiB` and bringing the node online) and (b) Trivy failing during Java DB extraction (`no space left on device`).
+- **Trivy Temp & Persistent Cache on Root Disk:** Moved `TMPDIR=/var/lib/jenkins/tmp` and `TRIVY_CACHE_DIR=/var/lib/jenkins/trivy-cache` into a stage-level `environment` block in `Jenkinsfile`'s `Trivy Scan` stage (30 GiB EBS root disk), cleaning `/var/lib/jenkins/tmp/*` in `post { always }` while keeping `trivy-cache` across builds so the DB downloads only once.
+- **Private EKS Endpoint Reachability (`10.0.1.10:443: i/o timeout`):** Because `shopops-eks` has `endpointPrivateAccess = true`, pods/EC2 inside the VPC resolve the EKS API hostname to private IP `10.0.1.10:443`. Added `aws_vpc_security_group_ingress_rule.eks_from_jenkins_443` in `terraform/shopops/jenkins/main.tf` allowing TCP `443` from the Jenkins SG into the EKS cluster SG (destroyed first by `scripts/teardown.sh`).
+- **Accepted Spring Risk:** Documented `CVE-2026-47890` and `CVE-2026-47892` in `.trivyignore` and passed `--ignorefile .trivyignore` to the `CRITICAL` gate in `Jenkinsfile` (see Section 9 above).
+
+## 11. Step 5 Monitoring (`kube-prometheus-stack` `94.5.0`) CRD Fallback
+- **Constraint:** Prometheus Operator CRDs exceed the 262,144-byte `kubectl.kubernetes.io/last-applied-configuration` client-side annotation limit; if Helm 4 fails on CRD size/ownership during install/upgrade, pre-apply CRDs with Server-Side Apply:
+  ```bash
+  helm show crds prometheus-community/kube-prometheus-stack --version 94.5.0 | kubectl apply --server-side --force-conflicts -f -
+  ```
+  then re-run `helm upgrade --install` with `--skip-crds`.
+
 

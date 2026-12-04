@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: chaos-test
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: crash-test
+  namespace: chaos-test
+  labels:
+    app: crash-test
+spec:
+  restartPolicy: Always
+  containers:
+    - name: crasher
+      image: public.ecr.aws/docker/library/busybox:1.36
+      command: ["sh", "-c", "echo 'Chaos test: intentional crash'; exit 1"]
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 50m
+          memory: 32Mi
