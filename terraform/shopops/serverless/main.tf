@@ -12,50 +12,9 @@ locals {
 }
 
 # ------------------------------------------------------------------------------
-# S3 Bucket for JSON Incident Reports
+# S3 Bucket for JSON Incident Reports (managed by scripts/bootstrap-state.sh
+# via AWS CLI because Learner Lab SCP denies s3:GetBucketObjectLockConfiguration)
 # ------------------------------------------------------------------------------
-resource "aws_s3_bucket" "incidents" {
-  bucket        = local.bucket_name
-  force_destroy = true
-
-  tags = {
-    Name = local.bucket_name
-  }
-}
-
-resource "aws_s3_bucket_public_access_block" "incidents" {
-  bucket = aws_s3_bucket.incidents.id
-
-  block_public_acls       = true
-  block_public_policy     = true
-  ignore_public_acls      = true
-  restrict_public_buckets = true
-}
-
-resource "aws_s3_bucket_server_side_encryption_configuration" "incidents" {
-  bucket = aws_s3_bucket.incidents.id
-
-  rule {
-    apply_server_side_encryption_by_default {
-      sse_algorithm = "AES256"
-    }
-  }
-}
-
-resource "aws_s3_bucket_lifecycle_configuration" "incidents" {
-  bucket = aws_s3_bucket.incidents.id
-
-  rule {
-    id     = "expire-incidents-30d"
-    status = "Enabled"
-
-    filter {}
-
-    expiration {
-      days = 30
-    }
-  }
-}
 
 # ------------------------------------------------------------------------------
 # SNS Topic & CloudWatch Publish Policy
@@ -117,7 +76,7 @@ resource "aws_lambda_function" "incident_handler" {
   environment {
     variables = {
       INCIDENTS_TABLE  = var.incidents_table_name
-      INCIDENTS_BUCKET = aws_s3_bucket.incidents.bucket
+      INCIDENTS_BUCKET = local.bucket_name
     }
   }
 

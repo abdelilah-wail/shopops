@@ -57,4 +57,8 @@ Summary of AWS Academy Learner Lab constraints encountered and how ShopOps handl
   ```
   then re-run `helm upgrade --install` with `--skip-crds`.
 
+## 12. Step 6 S3 Bucket Object Lock SCP Restriction
+- **Constraint:** The Learner Lab SCP (`p-nxilesyt`) explicitly denies `s3:GetBucketObjectLockConfiguration`, which `hashicorp/aws 5.100.0` calls automatically on `aws_s3_bucket` create/refresh.
+- **Workaround:** Create and configure S3 buckets (`shopops-tfstate-*` and `shopops-incidents-*`) via AWS CLI in `scripts/bootstrap-state.sh` (AES256 encryption, all 4 public access blocks, 30-day lifecycle) instead of Terraform `aws_s3_bucket`, and pass the bucket name to Lambda via a plain Terraform local.
+
 

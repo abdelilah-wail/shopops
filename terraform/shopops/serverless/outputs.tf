@@ -9,8 +9,8 @@ output "sns_topic_name" {
 }
 
 output "incidents_bucket_name" {
-  description = "S3 bucket storing JSON incident reports."
-  value       = aws_s3_bucket.incidents.bucket
+  description = "S3 bucket storing JSON incident reports (managed by scripts/bootstrap-state.sh)."
+  value       = local.bucket_name
 }
 
 output "lambda_function_name" {
