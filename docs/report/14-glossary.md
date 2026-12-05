@@ -1,0 +1,27 @@
+# 14 — Glossary
+
+- **ALB / CLB (ELB):** Application Load Balancer (Layer 7) / Classic Load Balancer (Layer 4/7, provisioned here by `Service/ui`).
+- **ASG (Auto Scaling Group):** EC2 scaling group backing the EKS Managed Node Group (`shopops-eks-ng`).
+- **CRD (Custom Resource Definition):** Kubernetes API extensions such as `PrometheusRule` (`monitoring.coreos.com/v1`).
+- **CVE:** Common Vulnerabilities and Exposures identifier (e.g., `CVE-2026-47890`).
+- **EBS CSI Driver:** `aws-ebs-csi-driver` add-on enabling Kubernetes PVCs to dynamically provision AWS EBS volumes (`gp3`).
+- **ECR:** Amazon Elastic Container Registry hosting `retail-{ui,catalog,cart,orders,checkout}`.
+- **EKS Access Entry:** AWS API mapping IAM principals (`voclabs`) to Kubernetes RBAC policies (`AmazonEKSClusterAdminPolicy`).
+- **EKS Extended Support:** Surcharge tier (`$0.60/hr` vs `$0.10/hr`) for older Kubernetes versions (avoided by choosing `v1.35`).
+- **`emptyDir`:** Ephemeral Kubernetes pod storage wiped when a pod is deleted or rescheduled.
+- **FinOps:** Cloud financial management practices (`session-start.sh`, `session-end.sh`, `teardown.sh`, cost estimates).
+- **HPA (`HorizontalPodAutoscaler`):** Automatically scales pod replicas (`ui` `2–5`) based on observed CPU utilization (`metrics-server`).
+- **IAM `PassRole`:** Permission allowing a caller (`voclabs`) to attach an IAM role (`LabRole`) to AWS compute (EC2/EKS/Lambda).
+- **IMDSv2 (Hop Limit = 2):** Instance Metadata Service v2; hop limit `2` allows containers inside pods to query node `LabRole` credentials.
+- **IRSA:** IAM Roles for Service Accounts (blocked in Learner Lab because OIDC/IAM role creation is denied).
+- **`LabRole` / `LabInstanceProfile`:** Pre-provisioned AWS Academy Learner Lab IAM role and EC2 instance profile.
+- **`metrics-server`:** Kubernetes add-on collecting CPU/memory metrics from kubelets for `kubectl top` and HPA.
+- **`OOMKilled` (Exit Code 137):** Linux kernel termination when a container exceeds its memory limit (`256Mi` on initial Grafana pod).
+- **PVC (`PersistentVolumeClaim`):** Kubernetes storage request backed here by `gp3` EBS volumes for Prometheus (`5Gi`) and Grafana (`2Gi`).
+- **RBAC:** Role-Based Access Control (`ServiceAccount`, `Role`, `RoleBinding` scoping Jenkins to namespace `retail`).
+- **SCP (Service Control Policy):** AWS Organizations guardrail policy (`p-nxilesyt`) blocking actions like `s3:GetBucketObjectLockConfiguration`.
+- **SNS:** Amazon Simple Notification Service (`shopops-alerts` topic fanning out CloudWatch Alarms to Lambda).
+- **SSM Session Manager:** AWS Systems Manager browser/CLI shell avoiding SSH port 22 and static SSH keys.
+- **`tmpfs`:** RAM-backed filesystem mounted on `/tmp` (~950 MiB on AL2023 `t3.small`).
+- **Trivy:** Open-source container vulnerability scanner gating `CRITICAL` CVEs in `Jenkinsfile`.
+- **VPC CNI:** AWS EKS networking plugin assigning VPC IPs directly to pods (capping `t3.medium` at `17` pods/node).
