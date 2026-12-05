@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: node-cpu-stress
+  namespace: load-test
+spec:
+  # 4 replicas saturate 4 vCPUs across 2 x t3.medium nodes (>75% average CPU).
+  replicas: 4
+  selector:
+    matchLabels:
+      app: node-cpu-stress
+  template:
+    metadata:
+      labels:
+        app: node-cpu-stress
+    spec:
+      containers:
+        - name: cpu-burn
+          image: public.ecr.aws/docker/library/busybox:1.36
+          command: ["sh", "-c", "while true; do :; done"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 16Mi
+            limits:
+              memory: 32Mi

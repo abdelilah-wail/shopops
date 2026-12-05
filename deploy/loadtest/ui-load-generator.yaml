@@ -1,0 +1,35 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ui-load-generator
+  namespace: load-test
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels:
+        app: ui-load-generator
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: ab
+          image: public.ecr.aws/docker/library/httpd:2.4-alpine
+          env:
+            - name: WORKERS
+              value: "32"
+            - name: DURATION
+              value: "240"
+          command:
+            - sh
+            - -c
+            - |
+              echo "Starting ApacheBench against http://ui.retail.svc.cluster.local/ (c=${WORKERS}, t=${DURATION}s)..."
+              ab -n 1000000 -c "${WORKERS}" -t "${DURATION}" http://ui.retail.svc.cluster.local/
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 128Mi

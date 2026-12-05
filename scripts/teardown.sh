@@ -100,11 +100,15 @@ if [[ "${cluster_rc}" -eq 0 ]]; then
     echo "  Helm release '${MONITORING_RELEASE}' not installed; skipping."
   fi
 
-  echo "[4/6] Deleting PVCs in namespace '${MONITORING_NAMESPACE}'..."
+  echo "[4/6] Deleting PVCs in namespace '${MONITORING_NAMESPACE}' and any load-test namespace..."
   if kubectl get namespace "${MONITORING_NAMESPACE}" >/dev/null 2>&1; then
     kubectl delete pvc --all -n "${MONITORING_NAMESPACE}" --ignore-not-found --wait=true
   else
     echo "  Namespace '${MONITORING_NAMESPACE}' not found; skipping."
+  fi
+  if kubectl get namespace load-test >/dev/null 2>&1; then
+    echo "  Deleting namespace 'load-test'..."
+    kubectl delete namespace load-test --ignore-not-found --wait=true
   fi
 
   echo "[4b/6] Waiting for AWS Load Balancers and cluster EBS volumes to disappear (timeout ${WAIT_TIMEOUT_SECS}s)..."

@@ -59,6 +59,7 @@ autoscaling:
   minReplicas: 1
   maxReplicas: 10
   targetCPUUtilizationPercentage: 50
+  behavior: {}
 
 nodeSelector: {}
 

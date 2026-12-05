@@ -214,6 +214,23 @@ resource "aws_eks_addon" "ebs_csi" {
 }
 
 # ------------------------------------------------------------------------------
+# Metrics Server Add-on (required for HPA CPU/memory utilization metrics)
+# ------------------------------------------------------------------------------
+resource "aws_eks_addon" "metrics_server" {
+  cluster_name                = aws_eks_cluster.main.name
+  addon_name                  = "metrics-server"
+  addon_version               = "v0.9.1-eksbuild.2"
+  resolve_conflicts_on_create = "OVERWRITE"
+  resolve_conflicts_on_update = "OVERWRITE"
+
+  depends_on = [aws_eks_node_group.main]
+
+  tags = {
+    Name = "${var.cluster_name}-metrics-server"
+  }
+}
+
+# ------------------------------------------------------------------------------
 # CloudWatch Alarm on Managed Node Group ASG CPU (requires serverless applied first)
 # ------------------------------------------------------------------------------
 data "aws_sns_topic" "alerts" {
