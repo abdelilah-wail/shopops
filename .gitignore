@@ -82,3 +82,9 @@ kubeconfig*
 *.env
 !.env.example
 !.env.template
+
+# Lambda build artifacts
+lambda/**/build/
+lambda/**/*.zip
+__pycache__/
+*.pyc

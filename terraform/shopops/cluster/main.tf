@@ -212,3 +212,36 @@ resource "aws_eks_addon" "ebs_csi" {
     Name = "${var.cluster_name}-ebs-csi"
   }
 }
+
+# ------------------------------------------------------------------------------
+# CloudWatch Alarm on Managed Node Group ASG CPU (requires serverless applied first)
+# ------------------------------------------------------------------------------
+data "aws_sns_topic" "alerts" {
+  name = "shopops-alerts"
+}
+
+resource "aws_cloudwatch_metric_alarm" "eks_nodes_high_cpu" {
+  alarm_name          = "${var.cluster_name}-nodes-high-cpu"
+  alarm_description   = "EKS managed node group average CPUUtilization > 75% (5-min basic monitoring)"
+  comparison_operator = "GreaterThanThreshold"
+  # Node launch template uses basic monitoring (5-minute intervals, no monitoring { enabled = true }),
+  # so period = 300 and evaluation_periods = 1 avoid INSUFFICIENT_DATA gaps.
+  evaluation_periods = 1
+  metric_name        = "CPUUtilization"
+  namespace          = "AWS/EC2"
+  period             = 300
+  statistic          = "Average"
+  threshold          = 75
+  treat_missing_data = "notBreaching"
+
+  dimensions = {
+    AutoScalingGroupName = aws_eks_node_group.main.resources[0].autoscaling_groups[0].name
+  }
+
+  alarm_actions = [data.aws_sns_topic.alerts.arn]
+  ok_actions    = [data.aws_sns_topic.alerts.arn]
+
+  tags = {
+    Name = "${var.cluster_name}-nodes-high-cpu"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "Records": [
+    {
+      "EventSource": "aws:sns",
+      "EventVersion": "1.0",
+      "Sns": {
+        "Type": "Notification",
+        "MessageId": "00000000-0000-0000-0000-000000000001",
+        "TopicArn": "arn:aws:sns:us-east-1:000000000000:shopops-alerts",
+        "Subject": "ALARM: \"shopops-test-alarm\" in US East (N. Virginia)",
+        "Message": "{\"AlarmName\":\"shopops-test-alarm\",\"AlarmDescription\":\"Permanent test alarm for ShopOps incident chain\",\"AWSAccountId\":\"000000000000\",\"NewStateValue\":\"ALARM\",\"NewStateReason\":\"Threshold Crossed: manual test\",\"StateChangeTime\":\"2026-12-05T08:00:00.000+0000\",\"Region\":\"US East (N. Virginia)\",\"OldStateValue\":\"OK\",\"Trigger\":{\"MetricName\":\"CPUUtilization\",\"Namespace\":\"AWS/EC2\",\"StatisticType\":\"Statistic\",\"Statistic\":\"AVERAGE\",\"Unit\":null,\"Dimensions\":[],\"Period\":60,\"EvaluationPeriods\":1,\"ComparisonOperator\":\"GreaterThanOrEqualToThreshold\",\"Threshold\":99.0}}",
+        "Timestamp": "2026-12-05T08:00:00.000Z"
+      }
+    }
+  ]
+}

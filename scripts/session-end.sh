@@ -170,6 +170,8 @@ if [[ -n "${s3_matches}" ]]; then
   echo "${s3_matches}" | while IFS= read -r b; do
     if [[ "${b}" == "shopops-tfstate-737305983202-us-east-1" ]]; then
       echo "  - ${b} (Terraform remote state)"
+    elif [[ "${b}" == shopops-incidents-* ]]; then
+      echo "  - ${b} (ShopOps incident reports)"
     else
       echo "  - ${b}"
     fi
@@ -207,6 +209,31 @@ ecr_count="$(echo "${ecr_json}" | jq '.repositories | length')"
 echo "ECR Repositories (${ecr_count}):"
 if [[ "${ecr_count}" -gt 0 ]]; then
   echo "${ecr_json}" | jq -r '.repositories[] | "  - \(.repositoryName)"'
+else
+  echo "  (none)"
+fi
+
+# Serverless persistent resources (informational; never counted as billable)
+sns_matches="$(run_aws sns list-topics --output json | jq -r '.Topics[].TopicArn | select(endswith(":shopops-alerts"))')"
+echo "SNS Topics (ShopOps):"
+if [[ -n "${sns_matches}" ]]; then
+  echo "${sns_matches}" | while IFS= read -r t; do echo "  - ${t}"; done
+else
+  echo "  (none)"
+fi
+
+lambda_matches="$(run_aws lambda list-functions --output json | jq -r '.Functions[] | select(.FunctionName == "shopops-incident-handler") | "\(.FunctionName) (runtime=\(.Runtime))"')"
+echo "Lambda Functions (ShopOps):"
+if [[ -n "${lambda_matches}" ]]; then
+  echo "${lambda_matches}" | while IFS= read -r l; do echo "  - ${l}"; done
+else
+  echo "  (none)"
+fi
+
+lg_matches="$(run_aws logs describe-log-groups --log-group-name-prefix "/aws/lambda/shopops-incident-handler" --output json | jq -r '.logGroups[] | "\(.logGroupName) (retention=\(.retentionInDays // "never")d)"')"
+echo "CloudWatch Log Groups (ShopOps Lambda):"
+if [[ -n "${lg_matches}" ]]; then
+  echo "${lg_matches}" | while IFS= read -r g; do echo "  - ${g}"; done
 else
   echo "  (none)"
 fi
